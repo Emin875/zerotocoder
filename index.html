@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZeroToCoder | From Zero To Hero!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        :root { 
+            --primary: #38bdf8; 
+            --accent: #8b5cf6; 
+            --bg: #020617; 
+            --card-bg: rgba(15, 23, 42, 0.6);
+        }
+        
+        body { 
+            background: radial-gradient(circle at top right, #0c4a6e, #020617);
+            color: #f1f5f9; 
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+        }
+
+        .glass-panel { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.08); 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .gradient-text { 
+            background: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        .tab-active {
+            background: linear-gradient(to right, rgba(56, 189, 248, 0.1), transparent);
+            border-left: 3px solid #38bdf8;
+            color: #38bdf8;
+        }
+
+        iframe { background-color: white; border-radius: 16px; border: none; }
+        
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+        input, textarea { border: 1px solid rgba(255,255,255,0.1) !important; transition: all 0.3s ease; }
+        input:focus { border-color: #38bdf8 !important; box-shadow: 0 0 10px rgba(56, 189, 248, 0.1); }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center p-0 md:p-4">
+
+    <div id="captcha-screen" class="fixed inset-0 z-[100] bg-[#020617] flex items-center justify-center">
+        <div class="glass-panel p-12 rounded-[40px] text-center animate__animated animate__zoomIn max-w-md w-full mx-4">
+            <div class="w-20 h-20 bg-sky-500/20 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                <span class="text-4xl">🔐</span>
+            </div>
+            <h1 class="text-3xl font-bold gradient-text mb-4 tracking-tight">System Security</h1>
+            <p class="text-slate-400 mb-8 text-sm">Please verify your session to access the academy.</p>
+            <div onclick="verifyCaptcha()" class="group flex items-center gap-6 bg-slate-900/80 p-6 rounded-2xl border border-slate-800 hover:border-sky-500 transition-all cursor-pointer">
+                <div id="check-box" class="w-7 h-7 border-2 border-slate-700 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform"></div>
+                <span class="text-lg font-medium text-slate-300">I am a Coder 💻</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-screen" class="fixed inset-0 z-[90] bg-[#020617] flex items-center justify-center hidden">
+        <div class="glass-panel p-10 rounded-[40px] w-full max-w-[480px] animate__animated animate__fadeInUp mx-4">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-indigo-500 rounded-2xl flex items-center justify-center text-xl">👤</div>
+                <div>
+                    <h2 class="text-2xl font-bold">Profile Setup</h2>
+                    <p class="text-slate-500 text-xs">Ready to join the elite coders?</p>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="text" id="username" placeholder=" " class="w-full bg-slate-900/50 p-5 rounded-2xl outline-none pt-7 pb-3 peer">
+                    <label class="absolute left-5 top-5 text-slate-500 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-5 peer-focus:top-2 peer-focus:text-xs peer-focus:text-sky-500">Full Name</label>
+                </div>
+                <button onclick="saveUser()" class="w-full bg-sky-500 hover:bg-sky-400 py-5 rounded-2xl font-bold text-slate-950 transition-all shadow-xl shadow-sky-500/20 active:scale-95">Complete Registration 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="w-full h-full max-w-[1600px] glass-panel rounded-none md:rounded-[32px] overflow-hidden hidden flex flex-col animate__animated animate__fadeIn">
+        
+        <header class="h-20 border-b border-white/5 flex justify-between items-center px-8 bg-slate-900/20">
+            <div class="flex items-center gap-4">
+    <div class="relative">
+        <div class="w-11 h-11 bg-gradient-to-br from-sky-400 to-indigo-600 rounded-2xl flex items-center justify-center text-xl font-black shadow-lg shadow-sky-500/20">Z</div>
+        <span class="absolute -top-2 -right-2 bg-amber-500 text-[8px] font-black px-1.5 py-0.5 rounded-md text-slate-950 uppercase border border-slate-950">Beta</span>
+    </div>
+    <div>
+        <span class="text-xl font-bold tracking-tighter">ZeroToCoder</span>
+        <span class="block text-[10px] text-sky-500 font-bold uppercase tracking-[0.2em]">From Zero To Hero</span>
+    </div>
+</div>
+
+            <div class="hidden lg:flex items-center gap-12">
+                <div class="flex flex-col gap-1">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                    </div>
+                    <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 border-l border-white/10 pl-12">
+                    <div class="text-right">
+                        <p id="display-name" class="text-sm font-bold text-white"></p>
+                        <p class="text-[10px] text-emerald-400 font-bold uppercase">Coder</p>
+                    </div>
+                    <button onclick="logout()" class="p-3 hover:bg-red-500/10 rounded-xl transition text-slate-500 hover:text-red-400">🚪</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 flex overflow-hidden">
+            <aside class="w-80 border-r border-white/5 bg-slate-950/20 flex flex-col">
+                <div class="p-6 grid grid-cols-3 gap-2">
+                    <button onclick="setTab('HTML')" id="tab-HTML" class="py-3 rounded-xl text-[10px] font-bold bg-slate-800/50 hover:bg-sky-500/10 transition-all border border-transparent">HTML</button>
+                    <button onclick="setTab('CSS')" id="tab-CSS" class="py-3 rounded-xl text-[10px] font-bold bg-slate-800/50 hover:bg-sky-500/10 transition-all border border-transparent">CSS</button>
+                    <button onclick="setTab('JS')" id="tab-JS" class="py-3 rounded-xl text-[10px] font-bold bg-slate-800/50 hover:bg-sky-500/10 transition-all border border-transparent">JS</button>
+                </div>
+                <div id="sidebar-menu" class="flex-1 overflow-y-auto px-4 pb-6 space-y-2">
+                    </div>
+            </aside>
+
+            <main class="flex-1 flex flex-col bg-[#020617]/40 p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 id="current-title" class="text-xl font-bold text-white mb-1">Select Topic</h3>
+                        <p class="text-xs text-slate-500">Hands-on interactive learning environment</p>
+                    </div>
+                    <button onclick="runCode()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-8 py-3 rounded-2xl font-bold text-sm transition-all hover:scale-105 active:scale-95 shadow-xl shadow-sky-500/20 flex items-center gap-2">
+                        Execute Code <span>⚡</span>
+                    </button>
+                </div>
+
+                <div class="flex-1 flex gap-6 overflow-hidden">
+                    <div class="flex-1 flex flex-col glass-panel rounded-[28px] overflow-hidden neon-glow">
+                        <div class="bg-slate-900/80 px-6 py-3 border-b border-white/5 flex justify-between">
+                            <span class="text-[10px] font-bold text-sky-500 uppercase tracking-widest">Source Editor</span>
+                            <div class="flex gap-1.5">
+                                <div class="w-2 h-2 rounded-full bg-red-500/50"></div>
+                                <div class="w-2 h-2 rounded-full bg-yellow-500/50"></div>
+                                <div class="w-2 h-2 rounded-full bg-green-500/50"></div>
+                            </div>
+                        </div>
+                        <textarea id="editor" class="flex-1 bg-transparent p-8 font-mono text-sky-300 outline-none resize-none leading-relaxed text-sm" spellcheck="false"></textarea>
+                    </div>
+
+                    <div class="flex-1 flex flex-col glass-panel rounded-[28px] overflow-hidden">
+                        <div class="bg-slate-900/80 px-6 py-3 border-b border-white/5">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Live View</span>
+                        </div>
+                        <div class="flex-1 p-4 bg-white/5">
+                            <iframe id="preview" class="w-full h-full shadow-2xl"></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 h-24 glass-panel rounded-[28px] flex items-center px-8 gap-8 animate__animated animate__fadeInUp border-l-4 border-l-sky-500">
+                    <div class="w-14 h-14 bg-sky-500/10 rounded-2xl flex items-center justify-center text-3xl shadow-inner">🤖</div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[10px] font-black text-sky-500 uppercase">AI Neural Mentor</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        </div>
+                        <p id="ai-msg" class="text-sm text-slate-300 font-medium italic">Systems operational. Waiting for your first line of code...</p>
+                    <div class="fixed bottom-6 right-6 pointer-events-none opacity-40">
+    <div class="flex items-center gap-2 bg-slate-900 border border-white/5 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span class="text-[10px] font-mono tracking-widest text-slate-400">V1.0-BETA_BUILD</span>
+    </div>
+</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    
+
+    <script>
+        const courses = {
+            HTML: [
+                { t: "The Structure of Web", c: "<div style='text-align:center; padding:40px; font-family:sans-serif;'>\n <h1>Hello Architect!</h1>\n <p>This is the foundation of the web.</p>\n <button style='background: #0ea5e9; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;'>Explore More</button>\n</div>" },
+                { t: "Dynamic Navigation", c: "<nav style='background:#1e293b; padding:20px; border-radius:15px;'>\n <ul style='list-style:none; display:flex; gap:20px; color:white; margin:0; padding:0; font-family:sans-serif;'>\n  <li>Home</li>\n  <li>Projects</li>\n  <li>About</li>\n </ul>\n</nav>" },
+                { t: "Media & Image", c: "<div style='text-align:center; font-family:sans-serif;'>\n <img src='https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=300' style='width:100%; border-radius:15px;'>\n</div>" },
+                { t: "Form Engineering", c: "<form style='display:flex; flex-direction:column; gap:10px; font-family:sans-serif;'>\n <input type='text' placeholder='Email' style='padding:10px;'>\n <button style='padding:10px; background:#6366f1; color:white;'>Join</button>\n</form>" },
+                { t: "Table Architecture", c: "<table style='width:100%; border:1px solid #ddd; font-family:sans-serif;'>\n <tr style='background:#f4f4f4;'><th>Task</th><th>Status</th></tr>\n <tr><td>Coding</td><td>Done</td></tr>\n</table>" },
+                { t: "Semantic Layout", c: "<header style='background:coral; padding:10px;'>Header</header>\n<main style='padding:20px;'>Main Content</main>\n<footer style='background:lightgray; padding:10px;'>Footer</footer>" },
+                { t: "Input Types", c: "<input type='date'><br><br><input type='range'><br><br><input type='color'>" },
+                { t: "Audio Integration", c: "<audio controls src='#'></audio><p>Audio Player UI</p>" },
+                { t: "Video Frame", c: "<div style='background:#000; color:#fff; padding:20px; text-align:center;'>Video Player UI Template</div>" },
+                { t: "Ordered Lists", c: "<ol><li>Design</li><li>Code</li><li>Deploy</li></ol>" },
+                { t: "Description List", c: "<dl><dt>AI</dt><dd>Artificial Intelligence</dd></dl>" },
+                { t: "Iframe Sandbox", c: "<p>Daxili pəncərə testi</p>" },
+                { t: "Button States", c: "<button disabled>Disabled</button> <button>Active</button>" },
+                { t: "Details & Summary", c: "<details><summary>Kliklə</summary><p>Gizli məlumat tapıldı!</p></details>" },
+                { t: "Progress Bar", c: "<label>Yüklənir:</label><br><progress value='70' max='100'></progress>" },
+                { t: "Meter Element", c: "<meter value='0.6'>60%</meter>" },
+                { t: "Abbreviation Tag", c: "<p>Mən <abbr title='ZeroToCoder'>ZTC</abbr> öyrənirəm.</p>" },
+                { t: "Blockquote Design", c: "<blockquote style='border-left:5px solid blue; padding-left:10px;'>Kod yazmaq sənətdir.</blockquote>" }
+            ],
+            CSS: [
+                { t: "Glassmorphism Card", c: "<div style='background: linear-gradient(135deg, #667eea, #764ba2); height: 100vh; display: flex; align-items: center; justify-content: center;'>\n <div style='background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); color: white;'>\n  <h2>Neon Card</h2>\n </div>\n</div>" },
+                { t: "Neon Glow Button", c: "<style>.nb { border: 2px solid #0ea5e9; color:#0ea5e9; padding:10px 20px; border-radius:20px; cursor:pointer; transition:0.3s; } .nb:hover { background:#0ea5e9; color:white; box-shadow:0 0 20px #0ea5e9; }</style><button class='nb'>Neon</button>" },
+                { t: "3D Card Hover", c: "<style>.c { width:100px; height:100px; background:gold; transition:0.5s; margin:20px; } .c:hover { transform: rotateY(45deg) scale(1.1); }</style><div class='c'></div>" },
+                { t: "Gradient Text", c: "<h1 style='background:linear-gradient(to right, red, blue); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:40px;'>Colorful Title</h1>" },
+                { t: "Animated Background", c: "<style>@keyframes bg { 0%{background:red;} 50%{background:blue;} 100%{background:red;} } .b { height:100vh; animation: bg 5s infinite; }</style><div class='b'></div>" },
+                { t: "Flexbox Layout", c: "<div style='display:flex; gap:10px;'><div style='background:red; flex:1;'>1</div><div style='background:blue; flex:1;'>2</div></div>" },
+                { t: "Grid Matrix", c: "<div style='display:grid; grid-template-columns: 1fr 1fr; gap:5px;'><div style='background:teal; height:50px;'></div><div style='background:teal; height:50px;'></div></div>" },
+                { t: "Shadow Effects", c: "<div style='box-shadow: 10px 10px 5px grey; padding:20px; border:1px solid #ccc;'>Shadow Box</div>" },
+                { t: "Circle Clip", c: "<div style='width:100px; height:100px; background:purple; clip-path: circle(50%);'></div>" },
+                { t: "Border Animation", c: "<style>@keyframes br { 0%{border-radius:0;} 100%{border-radius:50%;} } .box { width:100px; height:100px; background:orange; animation: br 2s infinite alternate; }</style><div class='box'></div>" },
+                { t: "Z-Index Layer", c: "<div style='position:relative;'><div style='position:absolute; background:red; width:50px; height:50px; z-index:2;'></div><div style='position:absolute; background:black; width:70px; height:70px; z-index:1;'></div></div>" },
+                { t: "Transition Speed", c: "<style>.b { width:50px; height:50px; background:blue; transition: 2s; } .b:hover { width:200px; }</style><div class='b'></div>" },
+                { t: "Blur Filter", c: "<img src='https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=100' style='filter: blur(5px);'>" },
+                { t: "Opacity Control", c: "<div style='opacity:0.5; background:black; color:white; padding:10px;'>Semi-transparent</div>" },
+                { t: "Skew Transformation", c: "<div style='transform: skewX(20deg); background:green; color:white; width:100px;'>Skewed</div>" },
+                { t: "Scale Zoom", c: "<style>.z:hover { transform: scale(2); transition: 0.3s; }</style><div class='z' style='width:50px; background:red;'>Zoom</div>" }
+            ],
+            JS: [
+                { t: "Matrix Interaction", c: "<div id='box' style='width:50px; height:50px; background:red;'></div>\n<script>\ndocument.getElementById('box').onclick = function() { this.style.background = 'blue'; };\n<\/script>" },
+                { t: "Theme Switcher", c: "<button onclick='document.body.style.background=\"black\"'>Dark</button>\n<button onclick='document.body.style.background=\"white\"'>Light</button>" },
+                { t: "Auto Counter", c: "<h1 id='c'>0</h1>\n<script>\nlet i=0; setInterval(()=>{ i++; document.getElementById('c').innerText=i; }, 1000);\n<\/script>" },
+                { t: "Color Generator", c: "<button onclick='document.body.style.background=\"#\"+Math.floor(Math.random()*16777215).toString(16)'>Change Color</button>" },
+                { t: "Alert System", c: "<button onclick='alert(\"Welcome to ZTC!\")'>Click Me</button>" },
+                { t: "Prompt Name", c: "<button onclick='let n=prompt(\"Adın?\"); alert(\"Salam \"+n)'>Greet</button>" },
+                { t: "Date Display", c: "<p id='d'></p><button onclick='document.getElementById(\"d\").innerText=Date()'>Show Time</button>" },
+                { t: "Console Log", c: "<script>console.log(\"Hello Coder!\");<\/script><p>Check the console!</p>" },
+                { t: "Simple Math", c: "<button onclick='alert(10+20)'>10 + 20 = ?</button>" },
+                { t: "Hide Element", c: "<p id='p'>Məni yox et!</p><button onclick='document.getElementById(\"p\").style.display=\"none\"'>Hide</button>" },
+                { t: "Text Change", c: "<h2 id='t'>Old Text</h2><button onclick='document.getElementById(\"t\").innerText=\"New Text!\"'>Change</button>" },
+                { t: "Window Close", c: "<button onclick='window.print()'>Print This Page</button>" },
+                { t: "Array List", c: "<p id='l'></p><script>const a=[\"HTML\",\"CSS\",\"JS\"]; document.getElementById(\"l\").innerText=a.join(\" - \");<\/script>" },
+                { t: "Object Access", c: "<script>const user={name:\"ZTC\", age:1}; console.log(user.name);<\/script>" },
+                { t: "Loop Animation", c: "<div id='r' style='width:10px; height:10px; background:red;'></div><script>let x=0; setInterval(()=>{x+=5; document.getElementById(\"r\").style.marginLeft=x+\"px\"}, 50);<\/script>" },
+                { t: "Validation Basic", c: "<input id='i' type='text'><button onclick='if(document.getElementById(\"i\").value==\"\") alert(\"Boş qoyma!\")'>Test</button>" }
+            ]
+        };
+        function verifyCaptcha() {
+            document.getElementById('check-box').innerHTML = '<span class="text-sky-500 animate__animated animate__bounceIn">✔</span>';
+            setTimeout(() => {
+                document.getElementById('captcha-screen').classList.add('hidden');
+                document.getElementById('profile-screen').classList.remove('hidden');
+            }, 800);
+        }
+
+        function saveUser() {
+            const name = document.getElementById('username').value;
+            if(!name) return alert("System requires a name for identification.");
+            localStorage.setItem('ztc_user', name);
+            initApp(name);
+        }
+
+        function initApp(name) {
+            document.getElementById('profile-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('display-name').innerText = name;
+            setTab('HTML');
+        }
+
+        function setTab(tab) {
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.remove('tab-active', 'bg-sky-500/10'));
+            document.getElementById('tab-' + tab).classList.add('tab-active');
+            
+            const menu = document.getElementById('sidebar-menu');
+            menu.innerHTML = "";
+            courses[tab].forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = "p-4 glass-panel rounded-2xl text-sm cursor-pointer hover:border-sky-500/50 transition-all animate__animated animate__fadeInLeft";
+                btn.style.animationDelay = (idx * 0.05) + 's';
+                btn.innerHTML = `<span class="text-slate-500 mr-2">0${idx+1}</span> ${item.t}`;
+                btn.onclick = () => loadLesson(item);
+                menu.appendChild(btn);
+            });
+            loadLesson(courses[tab][0]);
+        }
+
+        function loadLesson(item) {
+            document.getElementById('current-title').innerText = item.t;
+            document.getElementById('editor').value = item.c;
+            runCode();
+        }
+
+        function runCode() {
+            const code = document.getElementById('editor').value;
+            const preview = document.getElementById('preview');
+            const aiMsg = document.getElementById('ai-msg');
+
+            if(!code.trim()) {
+                aiMsg.innerText = "Empty buffer detected. Please provide source code.";
+                aiMsg.className = "text-sm text-red-400 font-medium italic";
+                return;
+            }
+
+            aiMsg.innerText = "Code compilation successful. Deployment complete! 🚀";
+            aiMsg.className = "text-sm text-sky-400 font-medium italic";
+            
+            const doc = preview.contentDocument || preview.contentWindow.document;
+            doc.open();
+            doc.write(code);
+            doc.close();
+        }
+
+        function logout() {
+            localStorage.removeItem('ztc_user');
+            location.reload();
+        }
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('ztc_user');
+            if(savedUser) {
+                document.getElementById('captcha-screen').classList.add('hidden');
+                initApp(savedUser);
+            }
+        };
+    </script>
+</body>
+</html>
